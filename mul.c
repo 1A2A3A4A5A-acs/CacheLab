@@ -14,14 +14,60 @@ int is_mul(int M, int N, int A[N][M], int B[M][N], int C[N][N]);
 
 /*
  * mul_submit - This is the solution multiply function that you will be
- *     graded on for Part C of the assignment. Do not change the
- *     description string "Multiply submission", as the driver searches
- *     for that string to identify the multiply function to be graded.
- *     C starts out holding garbage, so every element of C must be written.
+ * graded on for Part C of the assignment. Do not change the description
+ * string "Multiply submission", as the driver searches for that string to
+ * identify the multiply function to be graded. C starts out holding
+ * garbage, so every element of C must be written.
  */
 char mul_submit_desc[] = "Multiply submission";
 void mul_submit(int M, int N, int A[N][M], int B[M][N], int C[N][N])
 {
+    int i, j, k, ii;
+    int b0, b1, b2, b3, b4, b5, b6, b7;
+    int a;
+
+    /*
+     * Work on 8x8 tiles of C.  For one tile, k is the outer loop so a
+     * single block of B is loaded once and used by all eight rows of the
+     * tile; C is updated in place so the eight rows stay in the cache.
+     */
+    for (i = 0; i < N; i += 8) {
+        for (j = 0; j < N; j += 8) {
+            for (k = 0; k < M; k++) {
+                b0 = B[k][j + 0];
+                b1 = B[k][j + 1];
+                b2 = B[k][j + 2];
+                b3 = B[k][j + 3];
+                b4 = B[k][j + 4];
+                b5 = B[k][j + 5];
+                b6 = B[k][j + 6];
+                b7 = B[k][j + 7];
+
+                for (ii = i; ii < i + 8; ii++) {
+                    a = A[ii][k];
+                    if (k == 0) {
+                        C[ii][j + 0] = a * b0;
+                        C[ii][j + 1] = a * b1;
+                        C[ii][j + 2] = a * b2;
+                        C[ii][j + 3] = a * b3;
+                        C[ii][j + 4] = a * b4;
+                        C[ii][j + 5] = a * b5;
+                        C[ii][j + 6] = a * b6;
+                        C[ii][j + 7] = a * b7;
+                    } else {
+                        C[ii][j + 0] += a * b0;
+                        C[ii][j + 1] += a * b1;
+                        C[ii][j + 2] += a * b2;
+                        C[ii][j + 3] += a * b3;
+                        C[ii][j + 4] += a * b4;
+                        C[ii][j + 5] += a * b5;
+                        C[ii][j + 6] += a * b6;
+                        C[ii][j + 7] += a * b7;
+                    }
+                }
+            }
+        }
+    }
 }
 
 /*
